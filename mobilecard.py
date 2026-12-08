@@ -36,13 +36,13 @@ class MobileCard(pg.sprite.Sprite):
         mouse_pos = pg.mouse.get_pos()
         self.on_card = self.rect.collidepoint(mouse_pos)
         if self.on_card and self.recty == 570 and self.rect.x == self.reference:
-            if self.rect.y == 560:
+            if self.rect.y == 550:
                 return
-            self.rect.y -= 10
+            self.rect.y -= 20
             return
         if not self.on_card and self.recty == 570 and self.rect.x == self.reference:
             if self.rect.y < 570:
-                self.rect.y += 10
+                self.rect.y += 20
                 return
             
         # Stop the x movement of the cards

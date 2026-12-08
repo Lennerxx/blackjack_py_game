@@ -7,7 +7,7 @@ except ModuleNotFoundError as mdf:
 
 def load_img(filename:str, size:Iterable):
     try:
-        img = pg.image.load(filename)
+        img = pg.image.load(filename).convert_alpha()
         img = pg.transform.scale(img, size)
         img = img.convert()
         rect = img.get_rect()

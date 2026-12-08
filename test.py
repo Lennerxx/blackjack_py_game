@@ -13,25 +13,31 @@ try:
     )
     import setproctitle
     from tkinter import messagebox
+    from chips import (
+        Chip,
+        select_chip
+        )
 except ModuleNotFoundError as me:
     print(f"{me}")
     sys.exit(1)
 
 # Changing the file process name
-setproctitle.setproctitle("blackjack")
+setproctitle.setproctitle("blackjack_py_game")
 
-"""Path images"""
+"""Paths to images"""
 bgPath = Path().absolute()/"images"/"table_img.jpeg"
 cardPath = Path().absolute()/"images"/"cards"
 buttonsPath = Path().absolute()/"images"/"buttons"
+chipsPath = Path().absolute()/"images"/"chips"
 
-# Cash out object
+""" Cash out object
+Uses text as a button"""
 class CashOut:
 
     @staticmethod
     def message():
         question = messagebox.askquestion(message="Take cash and leave?")
-        return question
+        return question # Returns yes or no
 
     def __init__(self, text:str, pos:Iterable, command=message):
         self.text = text
@@ -45,13 +51,14 @@ class CashOut:
     def pressed(self):
         mouse_pos = pg.mouse.get_pos()
         on_button = self.rect.collidepoint(mouse_pos)
-        click = pg.mouse.get_pressed()
         if on_button:
             asking_cashout = self.command()
-            if asking_cashout:
+            if asking_cashout == "yes":
                 print(asking_cashout)
+                sys.exit(1)
             else:
-                print("Selected NO")
+                print("Selected No Cash Out")
+                return True
     def update(self):
         screen.blit(self.text, (self.x, self.y))
 
@@ -73,19 +80,23 @@ def main():
     background.blit(bgImg[0], bgImg[1])
 
     # Vector components
-    speed = 10
+    speed = 10 # Speed of movement
     angle = 0 # direction of the vector
 
-    controller = 530 # X position reference for cards
+    controller = 530 # X limit position for cards
     counter = 0
+    controller_chips = 400 # X limit position for chips
 
+    # Player spriter group
+    allspritesPlayer = pg.sprite.Group()
+
+    # State variable to display the player cards on the screen
+    player_cards_state = "inactive"
+    
     # Opponent sprites group
     allspritesOpponent = pg.sprite.Group()
 
-    # Player spriter group
-    allspriterPlayer = pg.sprite.Group()
-
-    # Adding player sprites to its sprite group
+    # Adding player sprites to their sprite group
     for _ in range(4):
         oppCard = MobileCard((angle, speed), controller + counter)
         oppCard.rect.y = 80
@@ -93,35 +104,55 @@ def main():
         counter += 30
     counter = 0
 
-    # Adding opponent sprites to its sprite group
+    # Adding opponent sprites to their sprite group
     for _ in range(4):
         plaCard = MobileCard((angle, speed), controller + counter, 570)
         plaCard.rect.y = 570
-        allspriterPlayer.add(plaCard)
+        allspritesPlayer.add(plaCard)
         counter += 30
     counter = 0
 
-    # Sprite groub of buttons
-    spriterButtonsGroup = pg.sprite.Group(
-        DealButton(1020, 230, buttonsPath/"deal_button.png",(130,90)),
-        HitButton(100, 230, buttonsPath/"hit_button.png", (130, 90)),
-        StandButton(1020, 400, buttonsPath/"stand_button.png", (130, 90)),
-        SplitButton(100, 400, buttonsPath/"split_button.png", (130, 90)),
-    )
+    """Sprite group of buttons"""
+    spriterButtonsGroup = pg.sprite.Group()
+    dealbutton = DealButton(1020, 300, buttonsPath/"deal_button.png",(130,90))
+    hitbutton = HitButton(100, 230, buttonsPath/"hit_button.png", (130, 90))
+    standbutton = StandButton(1020, 300, buttonsPath/"stand_button.png", (130, 90))
+    splitbutton = SplitButton(100, 400, buttonsPath/"split_button.png", (130, 90))
 
-    cashout =  CashOut("Cash Out $",(140, 20))
+    spriterButtonsGroup.add(hitbutton, standbutton, splitbutton)
 
+    """Deal button will disapear once it is pressed"""
+    dealtButtonState = "inactive"
+    spriteGroupDealButton = pg.sprite.GroupSingle(dealbutton)
+    
+    """Gambling chips spriter group"""
+    allspritesChips = pg.sprite.Group()
+    
+    # Adding chips to a their sprites group
+    for i in range(7):
+        chip_type = select_chip(i)
+        chip = Chip((angle, speed),chipsPath/chip_type ,controller_chips + counter, 250)
+        chip.rect.y = 250
+        allspritesChips.add(chip)
+        counter += 60
+    counter = 0
+
+    # Cash Out button
+    cashout =  CashOut("Cash Out $",(50, 20))
+
+    """Testing texts objects to show on the screen"""
     hp = 10
     textFont = pg.font.Font(None, 60)
     myText = textFont.render(f"Text: {hp}", True, (255, 255, 255))
     myTextArea = myText.get_rect()
     myTextArea.center = (1100,45)
 
-    bankText = "Bank: "
+    bankMoney = 1000
+    bankText = f"Bank: ${bankMoney}"
     textFont2 = pg.font.Font(None, 60)
     myText2 = textFont2.render(bankText, True, (255, 255, 255))
     myTextArea2 = myText2.get_rect()
-    myTextArea2.center = (140, 660)
+    myTextArea2.center = (170, 650)
 
     screen.blit(background, (0,0))
     pg.display.flip()
@@ -132,31 +163,52 @@ def main():
     while controlVar:
         clock.tick(60)
         screen.blit(myText, myTextArea)
-        screen.blit(myText2, myTextArea2)    
+        screen.blit(myText2, myTextArea2)
+
+        # To update text in the mainloop re-rendering the text is neccesary
+        myText = textFont.render(f"Text {hp}", True, (255, 255, 255))    
         
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 controlVar = False
                 return
             if event.type == pg.MOUSEBUTTONUP:
-                cashout.pressed()
+                cashout_question = cashout.pressed()
+                if cashout_question:
+                   hp -= 1
+                dealButton_pressed = dealbutton.pressed()
+                if dealButton_pressed:
+                    [sprite.kill() for sprite in allspritesChips.sprites()]
+                    player_cards_state = "active"
+                    dealtButtonState = "active"
+                    spriteGroupDealButton.remove()
+                    dealbutton.kill()
 
-        
-        screen.blit(background, (0,0)) # Re-blit the surface removes tale of images from the screen
+
+        # Re-blit the surface removes tale of sprites
+        screen.blit(background, (0,0)) 
         screen.blit(myText, myTextArea)
         screen.blit(myText2, myTextArea2)
 
         cashout.update() # Blit the cashout text
 
-        allspritesOpponent.update()
-        allspritesOpponent.draw(screen)
-        allspriterPlayer.update()
-        allspriterPlayer.draw(screen)
-        spriterButtonsGroup.update()
-        spriterButtonsGroup.draw(screen)
+        # Rendering sprite objects
+        spriteGroupDealButton.update()
+        spriteGroupDealButton.draw(screen)
+        if player_cards_state == "active": # Put player cards on the screen
+            allspritesOpponent.update()
+            allspritesOpponent.draw(screen)
+            allspritesPlayer.update()
+            allspritesPlayer.draw(screen)
+        if dealtButtonState == "active": # Kills deal button and shows the others
+            spriterButtonsGroup.update()
+            spriterButtonsGroup.draw(screen)
+        allspritesChips.update()
+        allspritesChips.draw(screen)
 
         background.blit(bgImg[0], bgImg[1])
         pg.display.flip()
+
 
     pg.quit()
 
