@@ -97,16 +97,28 @@ def main():
     allspritesOpponent = pg.sprite.Group()
 
     # Adding player sprites to their sprite group
-    for _ in range(4):
-        oppCard = MobileCard((angle, speed), controller + counter)
-        oppCard.rect.y = 80
-        allspritesOpponent.add(oppCard)
-        counter += 30
+    for i in range(4):
+        if i == 0:
+            oppCard = MobileCard((angle, speed), cardPath/"back.png",
+                                 (130, 110),
+                                 controller + counter)
+            oppCard.rect.y = 80
+            allspritesOpponent.add(oppCard)
+            counter += 30
+        else:
+            oppCard = MobileCard((angle, speed), cardPath/"spades"/"4_of_spades.png",
+                                    (130, 110),
+                                    controller + counter)
+            oppCard.rect.y = 80
+            allspritesOpponent.add(oppCard)
+            counter += 30
     counter = 0
 
     # Adding opponent sprites to their sprite group
     for _ in range(4):
-        plaCard = MobileCard((angle, speed), controller + counter, 570)
+        plaCard = MobileCard((angle, speed), cardPath/"diamonds"/"6_of_diamonds.png",
+                              (130, 110),
+                              controller + counter, 570)
         plaCard.rect.y = 570
         allspritesPlayer.add(plaCard)
         counter += 30
@@ -129,7 +141,7 @@ def main():
     allspritesChips = pg.sprite.Group()
     
     # Adding chips to a their sprites group
-    for i in range(7):
+    for i in range(6):
         chip_type = select_chip(i)
         chip = Chip((angle, speed),chipsPath/chip_type ,controller_chips + counter, 250)
         chip.rect.y = 250

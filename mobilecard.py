@@ -11,18 +11,12 @@ except ModuleNotFoundError as mde:
 
 
 
-"""Path images"""
-bgPath = Path().absolute()/"images"/"table_img.jpeg"
-cardPath = Path().absolute()/"images"/"cards"
-
-
 
 class MobileCard(pg.sprite.Sprite):
-    def __init__(self, vector:Iterable, reference:int = None, recty:int = None):
+    def __init__(self, vector:Iterable, filename:str, size:Iterable, reference:int = None, recty:int = None):
         pg.sprite.Sprite.__init__(self)
         # self.rect represents the dimensions of the sprite
-        self.image, self.rect = load_img(cardPath/"hearts"/"4_of_hearts.png",
-                                        (130, 110))
+        self.image, self.rect = load_img(filename, size)
         screen = pg.display.get_surface()
         self.area = screen.get_rect()
         self.rect_img = self.image.get_rect()

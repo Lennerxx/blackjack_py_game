@@ -1,87 +1,70 @@
-import random
-from typing import Iterable, Optional, Tuple
-from deck import Deck
+try:
+    import random
+    from typing import Iterable, Optional, Tuple
+    from deck import Deck
+    import sys
+except ModuleNotFoundError as mnfe:
+    print(mnfe)
+    sys.exit(1)
 
 
 class Dealer:
     def __init__(self, auto_reshuffle: bool = False):
-        self.auto_reshuffle = auto_reshuffle
+        self.auto_reshuffle = auto_reshuffle # reshufle the deck of cards
         self.reshuffle_count = 0
         self.deck: dict[str, list[str]] = {} # deck dictionary
-        self.cTypes: list[str] = [] # card types list
-        self.reset_deck() # deck reset method
+        self.card_types: list[str] = [name for name in self.deck.keys()] # card types list
+        #self.reset_deck() # deck reset
 
-    def reset_deck(self, exclude_cards: Optional[Iterable[str]] = None) -> None:
-        """Reset the deck to a fresh copy of Deck, optionally excluding cards currently in play."""
-        excluded = set(exclude_cards) if exclude_cards else set()
+    # Using Fisher-Yates Shuffle Algorithm to shuffle the deck
+    @staticmethod
+    def shuffler(arr, length)->Iterable:
+        for i in range(length-1, 0, -1):
+            j = random.randint(0,i)
+            arr[i], arr[j] = arr[j], arr[i]
+        return arr
+
+    # In case that the deck be empty
+    def reset_deck(self):
+        self.deck = Deck
+
+    def shuffle_deck(self, reshuffle:Optional[bool] = None)->None:
+        # No matter for now
+        excluded_cards = set([card for list_cards in
+                               self.deck.values() for card in list_cards])
+        
+        # Using dict comperhession to create a shuffled deck
         self.deck = {
-            suit: [card for card in cards if card not in excluded]
-            for suit, cards in Deck.items()
+            suit : self.shuffler([card for card in cards], len(cards)) for
+            suit, cards in zip(self.deck.keys(), self.deck.values())
         }
-        # Card types
-        self.cTypes = [suit for suit, cards in self.deck.items() if cards]
+        self.reshuffle_count += 1 # Increase the counting
+        
+    # Track the state of the deck
+    def is_deck_empty(self)->bool:
+        self.deck_empty = False
+        return self.deck_empty
 
-    # Get card value by its name
-    def card_value(self, card: str) -> int:
-        rank = card.split("_")[0]
-        if rank in ("jack", "queen", "king"):
+    # Determinate the card value
+    def card_values(self, card_name:str)->int:
+        name = card_name.split("_")[0]
+
+        if name in ("jack", "king", "jack", "queen"):
             return 10
-        if rank == "ace":
+        if name in ("ace"):
             return 11
-        return int(rank)
-
-    def remove_card(self, card_type: str, card: str) -> None:
-        self.deck[card_type].remove(card)
-        # If not cards remaining from a type remove the card type from cTypes
-        if not self.deck[card_type] and card_type in self.cTypes:
-            self.cTypes.remove(card_type)
-
-    def remaining_cards(self) -> int:
-        return sum(len(cards) for cards in self.deck.values())
-
-    def is_deck_empty(self) -> bool:
-        return not self.cTypes
-
-    def assign_card(
-        self, exclude_cards: Optional[Iterable[str]] = None
-    ) -> Optional[Tuple[str, str]]:
-        """Deal a random (suit, card) tuple and remove it from the deck.
-
-        If all cards have been dealt:
-        - When auto_reshuffle is True, resets the deck (excluding any cards in play) and deals.
-        - When auto_reshuffle is False, returns None.
-        """
-        if self.is_deck_empty():
-            if not self.auto_reshuffle:
-                return None
-            self.reset_deck(exclude_cards=exclude_cards)
-            self.reshuffle_count += 1
-            if self.is_deck_empty():
-                return None
-
-        weights = [len(self.deck[suit]) for suit in self.cTypes]
-        card_type = random.choices(self.cTypes, weights=weights, k=1)[0]
-        card = random.choice(self.deck[card_type])
-        self.remove_card(card_type, card)
-        return card_type, card
+        return int(name)
 
 
-"""
 if __name__ == "__main__":
-    dealer = Dealer(auto_reshuffle=False)
-    dealt_count = 0
-
-    while not dealer.is_deck_empty():
-        result = dealer.assign_card()
-        if result is None:
-            break
-        suit, card = result
-        dealt_count += 1
-        print(f"{dealt_count:2d}. {suit}: {card} (value={dealer.card_value(card)}, left={dealer.remaining_cards()})")
-
-    print(f"\nAll {dealt_count} cards delivered. Deck empty: {dealer.is_deck_empty()}")
-    print("Attempting to deal from empty deck (auto_reshuffle=False):", dealer.assign_card())
-
-    dealer.reset_deck()
-    print(f"After reset_deck(): {dealer.remaining_cards()} cards available.")
-"""
+    dealer = Dealer()
+    dealer.deck = Deck
+    print("Deck before shuffling:")
+    for key, value in dealer.deck.items():
+        print(f"{key}: {value}\n")
+    print("\n")
+    dealer.shuffler_deck()
+    print("Deck after shuffling:")
+    for key, value in dealer.deck.items():
+            print(f"{key}: {value}\n")
+    
