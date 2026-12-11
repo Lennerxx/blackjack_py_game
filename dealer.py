@@ -3,6 +3,7 @@ try:
     from typing import Iterable, Optional, Tuple
     from deck import Deck
     import sys
+    import time
 except ModuleNotFoundError as mnfe:
     print(mnfe)
     sys.exit(1)
@@ -14,7 +15,6 @@ class Dealer:
         self.reshuffle_count = 0
         self.deck: dict[str, list[str]] = {} # deck dictionary
         self.card_types: list[str] = [name for name in self.deck.keys()] # card types list
-        #self.reset_deck() # deck reset
 
     # Using Fisher-Yates Shuffle Algorithm to shuffle the deck
     @staticmethod
@@ -29,10 +29,7 @@ class Dealer:
         self.deck = Deck
 
     def shuffle_deck(self, reshuffle:Optional[bool] = None)->None:
-        # No matter for now
-        excluded_cards = set([card for list_cards in
-                               self.deck.values() for card in list_cards])
-        
+    
         # Using dict comperhession to create a shuffled deck
         self.deck = {
             suit : self.shuffler([card for card in cards], len(cards)) for
@@ -46,7 +43,7 @@ class Dealer:
         return self.deck_empty
 
     # Determinate the card value
-    def card_values(self, card_name:str)->int:
+    def card_value(self, card_name:str)->int:
         name = card_name.split("_")[0]
 
         if name in ("jack", "king", "jack", "queen"):
@@ -55,16 +52,18 @@ class Dealer:
             return 11
         return int(name)
 
+    # Assing a card method
+    def assign_card(self)->Iterable:
+        cp= ""
+        random_card:str = random.choice([suit for suit in self.deck.keys()])
+        random_value:int = random.choice([val for val in self.deck[random_card]])
+        cp = random_value
+        random_value = self.card_value(random_value)
+        return ((random_card, cp), random_value)
 
-if __name__ == "__main__":
-    dealer = Dealer()
-    dealer.deck = Deck
-    print("Deck before shuffling:")
-    for key, value in dealer.deck.items():
-        print(f"{key}: {value}\n")
-    print("\n")
-    dealer.shuffler_deck()
-    print("Deck after shuffling:")
-    for key, value in dealer.deck.items():
-            print(f"{key}: {value}\n")
+    def remaining_cards(self, d:dict):
+        cards = set([card for list_cards in
+                                d.values() for card in list_cards])
+                
+        return len(cards)
     
