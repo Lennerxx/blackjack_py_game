@@ -64,13 +64,13 @@ class Chip(pg.sprite.Sprite):
     def update(self):
         mouse_pos = pg.mouse.get_pos()
         self.on_chip = self.rect.collidepoint(mouse_pos)
-        if self.on_chip and self.recty == 250 and self.rect.x == self.reference:
-            if self.rect.y == 235:
+        if self.on_chip and self.recty == 280 and self.rect.x == self.reference:
+            if self.rect.y == 265:
                 return
             self.rect.y -= 15
             return
-        if not self.on_chip and self.recty == 250 and self.rect.x == self.reference:
-            if self.rect.y < 250:
+        if not self.on_chip and self.recty == 280 and self.rect.x == self.reference:
+            if self.rect.y < 280:
                 self.rect.y += 15
                 return
 

@@ -55,10 +55,11 @@ class Dealer:
     # Assing a card method
     def assign_card(self)->Iterable:
         cp= ""
-        random_card:str = random.choice([suit for suit in self.deck.keys()])
+        random_card:str = random.choice([suit for suit in self.deck.keys()]) # suit e.g hearts
         random_value:int = random.choice([val for val in self.deck[random_card]])
-        cp = random_value
-        random_value = self.card_value(random_value)
+        cp = random_value # name of the card  e.g 4_of_spades
+        random_value = self.card_value(random_value) # Value e.g 4
+        self.deck[random_card].remove(cp)
         return ((random_card, cp), random_value)
 
     def remaining_cards(self, d:dict):
