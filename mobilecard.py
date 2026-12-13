@@ -17,6 +17,7 @@ class MobileCard(pg.sprite.Sprite):
         pg.sprite.Sprite.__init__(self)
         # self.rect represents the dimensions of the sprite
         self.image, self.rect = load_img(filename, size)
+        self.front_image = None
         screen = pg.display.get_surface()
         self.area = screen.get_rect()
         self.rect_img = self.image.get_rect()

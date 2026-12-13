@@ -3,19 +3,21 @@ try:
     from typing import Iterable, Optional, Tuple
     from deck import Deck
     import sys
-    import time
+    from deck import Deck
 except ModuleNotFoundError as mnfe:
     print(mnfe)
     sys.exit(1)
 
+deck_copy = Deck.copy()
 
 class Dealer:
     def __init__(self, auto_reshuffle: bool = False):
         self.auto_reshuffle = auto_reshuffle # reshufle the deck of cards
         self.reshuffle_count = 0
         self.deck: dict[str, list[str]] = {} # deck dictionary
-        self.card_types: list[str] = [name for name in self.deck.keys()] # card types list
-
+        self.card_types: list[str] = list(self.deck.keys()) # card types list
+        self.reset_deck()
+        
     # Using Fisher-Yates Shuffle Algorithm to shuffle the deck
     @staticmethod
     def shuffler(arr, length)->Iterable:
@@ -26,7 +28,7 @@ class Dealer:
 
     # In case that the deck be empty
     def reset_deck(self):
-        self.deck = Deck
+        self.deck = {suit: cards.copy() for suit, cards in Deck.items()}
 
     def shuffle_deck(self, reshuffle:Optional[bool] = None)->None:
     
@@ -54,17 +56,22 @@ class Dealer:
 
     # Assing a card method
     def assign_card(self)->Iterable:
-        cp= ""
+        available_suits = [suit for suit, cards in self.deck.items() if cards]
+        if not available_suits:
+            self.reset_deck()
+            available_suits = list(self.deck.keys())
+        card_name= ""
         random_card:str = random.choice([suit for suit in self.deck.keys()]) # suit e.g hearts
         random_value:int = random.choice([val for val in self.deck[random_card]])
-        cp = random_value # name of the card  e.g 4_of_spades
+        card_name = random_value # name of the card  e.g 4_of_spades
         random_value = self.card_value(random_value) # Value e.g 4
-        self.deck[random_card].remove(cp)
-        return ((random_card, cp), random_value)
+        self.deck[random_card].remove(card_name)
+        return ((random_card, card_name), random_value)
 
-    def remaining_cards(self, d:dict):
+    def remaining_cards(self, d:Optional[dict] = None) -> int:
+        deck = self.deck if d is None else d
         cards = set([card for list_cards in
-                                d.values() for card in list_cards])
+                                deck.values() for card in list_cards])
                 
         return len(cards)
     
