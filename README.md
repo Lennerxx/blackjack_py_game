@@ -13,6 +13,8 @@ Clone the repository and install dependencies:
 ```
 git clone https://github.com/Lennerxx/blackjack_py_game.git
 
+cd blackjack_py_game
+
 pip install -r requirements.txt
 
 python3 main.py
