@@ -10,8 +10,10 @@ blackjack game using a friendly UI made with pygame and pythone, the game includ
   
 ## Installation
 Clone the repository and install dependencies: 
-```BASH
-git clone ...
-cd myproject
+```
+git clone https://github.com/Lennerxx/blackjack_py_game.git
+
 pip install -r requirements.txt
+
+python3 main.py
 ```  
