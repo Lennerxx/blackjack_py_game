@@ -1,6 +1,7 @@
 try:
     from enum import Enum, auto
     import sys
+    from typing import Iterable
 except ModuleNotFoundError as mnfe:
     print(mnfe)
     sys.exit(1)
@@ -21,7 +22,11 @@ def resolve_round(player_hand:list[int], dealer_hand:list[int], bet:int):
     dealer_blackjack = (len(dealer_hand) == 2 and d == 21)
 
     if player_blackjack and not dealer_blackjack:
-        return "BLACKJACK", int(bet * 2.5)
+        return "YOU BLACKJACK", int(bet * 2.5)
+    if not player_blackjack and dealer_blackjack:
+        return "DEALER BLACKJACK", 0
+    if player_blackjack and dealer_blackjack:
+        return "BOTH BLACKJACK", int(bet)
     if p > 21:
         return "BUST", 0
     if d > 21 or p > d:
@@ -35,3 +40,5 @@ class Phase(Enum):
     PLAYER_TURN = auto() # Choose hit, stand, split or double
     DEALER_TURN = auto() # Reveal the entire hand
     ROUND_OVER = auto() # Update player bank, deck and show banners
+
+

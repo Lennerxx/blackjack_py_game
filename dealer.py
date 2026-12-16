@@ -48,9 +48,9 @@ class Dealer:
     def card_value(self, card_name:str)->int:
         name = card_name.split("_")[0]
 
-        if name in ("jack", "king", "jack", "queen"):
+        if name in ("jack", "queen", "king"):
             return 10
-        if name in ("ace"):
+        if name == "ace":
             return 11
         return int(name)
 
@@ -61,7 +61,7 @@ class Dealer:
             self.reset_deck()
             available_suits = list(self.deck.keys())
         card_name= ""
-        random_card:str = random.choice([suit for suit in self.deck.keys()]) # suit e.g hearts
+        random_card:str = random.choice([suit for suit in available_suits]) # suit e.g hearts
         random_value:int = random.choice([val for val in self.deck[random_card]])
         card_name = random_value # name of the card  e.g 4_of_spades
         random_value = self.card_value(random_value) # Value e.g 4
