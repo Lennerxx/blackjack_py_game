@@ -8,21 +8,40 @@ blackjack game using a friendly UI made with pygame and pythone, the game includ
 * tkinter
 * Console/bash
   
-## Installation
+## Installing the Environment
 Clone the repository and install dependencies:
 
-On Linux: 
+Linux/macOS: 
 
 ```
 git clone https://github.com/Lennerxx/blackjack_py_game.git
 
 cd blackjack_py_game
 
+python3 -m venv venv
+
+source venv/bin/activate
 
 pip install -r requirements.txt
 
 python3 main.py
 ```  
+
+Windows (CMD/PowerShell):
+
+```
+git clone https://github.com/Lennerxx/blackjack_py_game.git
+
+cd blackjack_py_game
+
+python -m venv venv
+
+venv/Scripts/activate
+
+pip install -r requirements.txt
+
+python main.py
+```
 
 Demostration:
 

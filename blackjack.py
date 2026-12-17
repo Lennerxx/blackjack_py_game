@@ -1,7 +1,6 @@
 try:
     from enum import Enum, auto
     import sys
-    from typing import Iterable
 except ModuleNotFoundError as mnfe:
     print(mnfe)
     sys.exit(1)
