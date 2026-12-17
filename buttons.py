@@ -76,7 +76,7 @@ class SplitButton(pg.sprite.Sprite):
     def update(self):
         pass
 
-class ResetButton(pg.sprite.Sprite):
+class DoubleButton(pg.sprite.Sprite):
     def __init__(self, x:int, y:int, filename:str, img_size:Iterable):
         pg.sprite.Sprite.__init__(self)
         self.image, self.rect = load_img(filename, img_size)

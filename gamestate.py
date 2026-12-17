@@ -7,7 +7,7 @@ try:
 
     from band_images import blackjack, bust, push, shuffling, you_won
     from blackjack import Phase, hand_total, resolve_round
-    from buttons import DealButton, HitButton, ResetButton, StandButton
+    from buttons import DealButton, HitButton, DoubleButton, StandButton
     from chips import Chip, PressedChip, select_chip
     from dealer import Dealer
     from loadImage import load_img
@@ -53,6 +53,7 @@ class GameState:
         self.deleted_chips: list[int] = []
         self.outcome: Optional[str] = None
         self.dealer_revealed = False
+        self.is_double = False
 
         # Non-blocking timers (in milliseconds)
         self.dealer_timer = Timer(600)
@@ -69,10 +70,10 @@ class GameState:
         self.dealbutton = DealButton(570, 460, self.buttons_path / "deal_button.png", (130, 90))
         self.hitbutton = HitButton(100, 300, self.buttons_path / "hit_button.png", (130, 90))
         self.standbutton = StandButton(1020, 300, self.buttons_path / "stand_button.png", (130, 90))
-        #self.resetbutton = ResetButton(100, 450, self.buttons_path / "reset_button.png", (130, 90))
+        self.doublebutton = DoubleButton(110, 450, self.buttons_path / "double_button.png", (100, 100))
 
         self.deal_button_group = pg.sprite.GroupSingle(self.dealbutton)
-        self.action_buttons = pg.sprite.Group(self.hitbutton, self.standbutton)
+        self.action_buttons = pg.sprite.Group(self.hitbutton, self.standbutton, self.doublebutton)
 
         # Fonts for HUD & text banners
         self.hud_font = pg.font.Font(None, 52)
@@ -178,7 +179,7 @@ class GameState:
     # ------------------------------------------------------------------
     # Input handling
     # ------------------------------------------------------------------
-
+    # Events on the mainloop
     def handle_event(self, event: pg.event.Event) -> None:
         if event.type != pg.MOUSEBUTTONUP:
             return
@@ -255,12 +256,9 @@ class GameState:
             self.player_hit()
         elif self.standbutton.pressed():
             self.player_stand()
-        """
-        elif self.resetbutton.pressed():
-            # Refund the active bet and return cleanly to betting
-            self.player_bank += self.moneybet
-            self.reset()
-        """
+        elif self.doublebutton.pressed():
+            self.player_double()
+        
 
     # ------------------------------------------------------------------
     # Round phase transitions
@@ -278,6 +276,7 @@ class GameState:
         self.opponent_hand.clear()
         self.outcome = None
         self.dealer_revealed = False
+        self.is_double = False
 
         # Deal initial 2 cards to player and opponent (dealer's first card face down)
         for i in range(2):
@@ -292,6 +291,7 @@ class GameState:
         else:
             self.phase = Phase.PLAYER_TURN
 
+    """  Player actions """
     def player_hit(self) -> None:
         """Deal one card to the player and check for bust or 21."""
         self.player_hand.append(self.give_card("player"))
@@ -305,6 +305,23 @@ class GameState:
     def player_stand(self) -> None:
         """End the player's turn and hand control to the dealer."""
         self.start_dealer_turn()
+
+    def player_double(self) -> None:
+        self.player_hand.append(self.give_card("player"))
+        self.moneybet *= 2
+        total = hand_total(self.player_hand)
+        
+        if total > 21:
+            self.is_double = True
+            self.finish_round()
+        elif total == 21:
+            self.is_double = True 
+            self.action_buttons.remove(self.doublebutton)
+            self.start_dealer_turn()
+        self.is_double = True
+        self.action_buttons.remove(self.doublebutton)
+        self.start_dealer_turn()
+
 
     def start_dealer_turn(self) -> None:
         """Transition PLAYER_TURN -> DEALER_TURN and reveal the dealer's hole card."""
@@ -328,11 +345,17 @@ class GameState:
     def finish_round(self) -> None:
         """Resolve the round once, pay out winnings, and transition to ROUND_OVER."""
         self.reveal_dealer_card()
+        if self.is_double and sum(self.player_hand) < sum(self.opponent_hand) <= 21:
+            self.moneybet -= int(self.moneybet / 2)
         outcome, payout = resolve_round(self.player_hand, self.opponent_hand, self.moneybet)
         self.outcome = outcome
         self.player_bank += payout
         self.phase = Phase.ROUND_OVER
         self.round_timer.activate()
+
+        # If the doublebutton sprite was deleted during the rounds add it again to its group
+        if len(self.action_buttons) == 2:
+            self.action_buttons.add(self.doublebutton)
 
     def reset(self) -> None:
         """Reset table state and return to Phase.BETTING."""
