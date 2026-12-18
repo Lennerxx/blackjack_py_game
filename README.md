@@ -45,4 +45,4 @@ python main.py
 
 Demostration:
 
-<img src="./assets/blackjack_pygame.gif">
+<img src="./assets/gameGIF.gif">
